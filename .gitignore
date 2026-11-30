@@ -1,0 +1,38 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.dbt/
+target/
+logs/
+.DS_Store
+data/transactions.csv
+Data_Engineering_Path_Guide_v2.pdf
+
+# --- Leak protection (append to .gitignore) ---
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Real data: only fake samples in data/sample/ are tracked
+data/*
+!data/.gitkeep
+!data/sample/
+
+# Statements, exports, dumps, chat logs
+*.pdf
+*.xlsx
+*.xls
+*.dump
+*.bak
+*.sql.gz
+chat-transcript*.txt
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+__pycache__/

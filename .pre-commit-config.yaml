@@ -1,0 +1,49 @@
+# Local checks on every commit. Install once per machine:
+#   uv tool install pre-commit && pre-commit install
+# CI runs the same hooks plus a full-history scan, so skipping them with
+# --no-verify only delays the failure until the push.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  # Finds API keys, tokens and passwords in the staged changes.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  # gitleaks can't recognise a broker statement or a .env added with `git add -f`.
+  # These hooks block such files by name.
+  - repo: local
+    hooks:
+      - id: no-env-files
+        name: Block .env files (only .env.example may be committed)
+        entry: ".env files hold secrets. Commit .env.example with placeholder values instead."
+        language: fail
+        files: (^|/)\.env(\..+)?$
+        exclude: (^|/)\.env\.example$
+      - id: no-real-data
+        name: Block data files outside data/sample/
+        entry: "Only clearly fake sample data in data/sample/ may be committed."
+        language: fail
+        files: ^data/
+        exclude: ^data/(sample/|\.gitkeep$)
+      - id: no-statements-or-exports
+        name: Block PDFs, spreadsheets, dumps and chat exports
+        entry: "Statements, exports, database dumps and chat transcripts stay out of a public repo."
+        language: fail
+        files: (?i)\.(pdf|xlsx?|ods|sql\.gz|dump|bak|sqlite3?|db)$|chat-transcript
